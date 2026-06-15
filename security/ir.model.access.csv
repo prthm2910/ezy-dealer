@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_admin,ezy.dealer.product.admin,model_ezy_dealer_product,group_company_admin,1,1,1,1
+access_product_distributor,ezy.dealer.product.distributor,model_ezy_dealer_product,group_distributor_manager,1,0,0,0
+access_product_dealer,ezy.dealer.product.dealer,model_ezy_dealer_product,group_dealer,1,0,0,0
+access_bundle_admin,ezy.dealer.bundle.admin,model_ezy_dealer_bundle,group_company_admin,1,1,1,1
+access_bundle_distributor,ezy.dealer.bundle.distributor,model_ezy_dealer_bundle,group_distributor_manager,1,1,1,0
+access_bundle_dealer,ezy.dealer.bundle.dealer,model_ezy_dealer_bundle,group_dealer,1,0,0,0
+access_bundle_line_admin,ezy.dealer.bundle.line.admin,model_ezy_dealer_bundle_line,group_company_admin,1,1,1,1
+access_bundle_line_distributor,ezy.dealer.bundle.line.distributor,model_ezy_dealer_bundle_line,group_distributor_manager,1,1,1,0
+access_bundle_line_dealer,ezy.dealer.bundle.line.dealer,model_ezy_dealer_bundle_line,group_dealer,1,0,0,0
+access_order_admin,ezy.dealer.order.admin,model_ezy_dealer_order,group_company_admin,1,1,1,1
+access_order_distributor,ezy.dealer.order.distributor,model_ezy_dealer_order,group_distributor_manager,1,1,1,0
+access_order_dealer,ezy.dealer.order.dealer,model_ezy_dealer_order,group_dealer,1,1,1,0
+access_order_line_admin,ezy.dealer.order.line.admin,model_ezy_dealer_order_line,group_company_admin,1,1,1,1
+access_order_line_distributor,ezy.dealer.order.line.distributor,model_ezy_dealer_order_line,group_distributor_manager,1,1,1,0
+access_order_line_dealer,ezy.dealer.order.line.dealer,model_ezy_dealer_order_line,group_dealer,1,1,1,0
