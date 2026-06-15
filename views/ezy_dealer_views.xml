@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- 1. PRODUCT CATALOG                                        -->
+    <!-- ========================================================= -->
+
+    <record id="view_ezy_dealer_product_list" model="ir.ui.view">
+        <field name="name">ezy.dealer.product.list</field>
+        <field name="model">ezy.dealer.product</field>
+        <field name="arch" type="xml">
+            <list string="Products" default_order="sequence" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="default_code"/>
+                <field name="category_id"/>
+                <field name="list_price"/>
+                <field name="cost_price" optional="hide"/>
+                <field name="uom_id" optional="hide"/>
+                <field name="active" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ezy_dealer_product_form" model="ir.ui.view">
+        <field name="name">ezy.dealer.product.form</field>
+        <field name="model">ezy.dealer.product</field>
+        <field name="arch" type="xml">
+            <form string="Product">
+                <header>
+                    <field name="active" widget="toggle" readonly="1"/>
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar" options="{'size': [128, 128]}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Product name..."/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="default_code"/>
+                            <field name="category_id"/>
+                            <field name="uom_id"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="list_price"/>
+                            <field name="cost_price"/>
+                            <field name="company_id"/>
+                            <field name="order_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <field name="description" placeholder="Product description..."/>
+                        </page>
+                        <page string="Orders">
+                            <field name="order_line_ids" readonly="1">
+                                <list>
+                                    <field name="order_id"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="subtotal"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Audit" groups="base.group_no_one">
+                            <group>
+                                <field name="uuid" readonly="1"/>
+                                <field name="hrid" readonly="1"/>
+                                <field name="created_by" readonly="1"/>
+                                <field name="updated_by" readonly="1"/>
+                                <field name="create_date" readonly="1"/>
+                                <field name="write_date" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ezy_dealer_product_search" model="ir.ui.view">
+        <field name="name">ezy.dealer.product.search</field>
+        <field name="model">ezy.dealer.product</field>
+        <field name="arch" type="xml">
+            <search string="Search Products">
+                <field name="name"/>
+                <field name="default_code"/>
+                <field name="category_id"/>
+                <separator/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ezy_dealer_product" model="ir.actions.act_window">
+        <field name="name">Products</field>
+        <field name="res_model">ezy.dealer.product</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_ezy_dealer_product_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_ezy_dealer_product_form')}),
+        ]"/>
+        <field name="search_view_id" ref="view_ezy_dealer_product_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first product!</p>
+            <p>Define products that distributors can order and stock.</p>
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- 4. BUNDLE                                                 -->
+    <!-- ========================================================= -->
+
+    <record id="view_ezy_dealer_bundle_list" model="ir.ui.view">
+        <field name="name">ezy.dealer.bundle.list</field>
+        <field name="model">ezy.dealer.bundle</field>
+        <field name="arch" type="xml">
+            <list string="Bundles" editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="distributor_id"/>
+                <field name="list_price"/>
+                <field name="cost_price"/>
+                <field name="margin" decoration-success="margin > 0" decoration-danger="margin &lt;= 0"/>
+                <field name="active" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ezy_dealer_bundle_form" model="ir.ui.view">
+        <field name="name">ezy.dealer.bundle.form</field>
+        <field name="model">ezy.dealer.bundle</field>
+        <field name="arch" type="xml">
+            <form string="Bundle">
+                <header>
+                    <field name="active" widget="toggle" readonly="1"/>
+                </header>
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar" options="{'size': [128, 128]}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Bundle name..."/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="distributor_id"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group>
+                            <field name="list_price"/>
+                            <field name="cost_price"/>
+                            <field name="margin"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines">
+                            <field name="bundle_line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                    <field name="subtotal"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description">
+                            <field name="description" placeholder="Bundle description..."/>
+                        </page>
+                        <page string="Audit" groups="base.group_no_one">
+                            <group>
+                                <field name="uuid" readonly="1"/>
+                                <field name="hrid" readonly="1"/>
+                                <field name="created_by" readonly="1"/>
+                                <field name="updated_by" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ezy_dealer_bundle_search" model="ir.ui.view">
+        <field name="name">ezy.dealer.bundle.search</field>
+        <field name="model">ezy.dealer.bundle</field>
+        <field name="arch" type="xml">
+            <search string="Search Bundles">
+                <field name="name"/>
+                <field name="code"/>
+                <separator/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Distributor" name="group_distributor" context="{'group_by': 'distributor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ezy_dealer_bundle" model="ir.actions.act_window">
+        <field name="name">Bundles</field>
+        <field name="res_model">ezy.dealer.bundle</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_ezy_dealer_bundle_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_ezy_dealer_bundle_form')}),
+        ]"/>
+        <field name="search_view_id" ref="view_ezy_dealer_bundle_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first bundle!</p>
+            <p>Combine products into bundles for dealers to order.</p>
+        </field>
+    </record>
+
+    <record id="view_ezy_dealer_bundle_line_list" model="ir.ui.view">
+        <field name="name">ezy.dealer.bundle.line.list</field>
+        <field name="model">ezy.dealer.bundle.line</field>
+        <field name="arch" type="xml">
+            <list string="Bundle Lines" editable="bottom">
+                <field name="bundle_id"/>
+                <field name="product_id"/>
+                <field name="quantity"/>
+                <field name="unit_price"/>
+                <field name="subtotal"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ezy_dealer_bundle_line" model="ir.actions.act_window">
+        <field name="name">Bundle Lines</field>
+        <field name="res_model">ezy.dealer.bundle.line</field>
+        <field name="view_mode">list</field>
+        <field name="target">current</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_ezy_dealer_bundle_line_list')}),
+        ]"/>
+    </record>
+
+
+    <!-- ========================================================= -->
+    <!-- 5. ORDER                                                  -->
+    <!-- ========================================================= -->
+
+    <record id="view_ezy_dealer_order_list" model="ir.ui.view">
+        <field name="name">ezy.dealer.order.list</field>
+        <field name="model">ezy.dealer.order</field>
+        <field name="arch" type="xml">
+            <list string="Orders"
+                  decoration-success="state in ('approved', 'shipped', 'delivered')"
+                  decoration-danger="state in ('rejected', 'cancelled')"
+                  decoration-info="state == 'submitted'"
+                  default_order="create_date desc"
+                  editable="bottom">
+                <field name="name"/>
+                <field name="order_type"/>
+                <field name="sender_partner_id"/>
+                <field name="receiver_partner_id"/>
+                <field name="state" widget="badge"
+                       decoration-success="state in ('approved', 'shipped', 'delivered')"
+                       decoration-danger="state in ('rejected', 'cancelled')"
+                       decoration-info="state == 'submitted'"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="date_order"/>
+                <field name="date_required" optional="hide"/>
+                <field name="invoice_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ezy_dealer_order_form" model="ir.ui.view">
+        <field name="name">ezy.dealer.order.form</field>
+        <field name="model">ezy.dealer.order</field>
+        <field name="arch" type="xml">
+            <form string="Order">
+                <header>
+                    <button name="action_submit" string="Submit" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="oe_highlight" invisible="state != 'submitted'"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_ship" string="Ship" type="object"
+                            invisible="state != 'approved' or uid != receiver_partner_id.id"/>
+                    <button name="action_deliver" string="Confirm Delivery" type="object"
+                            class="oe_highlight" invisible="state != 'shipped' or uid != sender_partner_id.id"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('delivered', 'cancelled')"/>
+                    <button name="action_view_invoices" string="View Invoices" type="object"
+                            invisible="invoice_count == 0"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,approved,shipped,delivered"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="order_type" readonly="state != 'draft'"/>
+                            <field name="sender_partner_id" readonly="state != 'draft'"/>
+                            <field name="receiver_partner_id" readonly="state != 'draft'"/>
+                            <field name="company_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date_order" readonly="state != 'draft'"/>
+                            <field name="date_required" readonly="state != 'draft'"/>
+                            <field name="date_approved" readonly="1"/>
+                            <field name="date_delivered" readonly="1"/>
+                        </group>
+                    </group>
+                    <group class="oe_subtotal_footer oe_right">
+                        <field name="amount_untaxed"/>
+                        <field name="amount_tax"/>
+                        <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                    </group>
+                    <notebook>
+                        <page string="Order Lines">
+                            <field name="order_line_ids" readonly="state not in ('draft', 'rejected')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="bundle_id" optional="show"/>
+                                    <field name="name"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price" readonly="1"
+                                           decoration-info="True"
+                                           help="Auto-filled from product/bundle catalog. Company admin can edit via the product catalog."/>
+                                    <field name="discount" optional="show"/>
+                                    <field name="tax_rate" optional="hide"/>
+                                    <field name="subtotal"/>
+                                    <field name="tax_amount" optional="hide"/>
+                                    <field name="total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Invoices" invisible="invoice_count == 0">
+                            <field name="invoice_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="invoice_date"/>
+                                    <field name="amount_total"/>
+                                    <field name="payment_state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Audit" groups="base.group_no_one">
+                            <group>
+                                <field name="uuid" readonly="1"/>
+                                <field name="hrid" readonly="1"/>
+                                <field name="created_by" readonly="1"/>
+                                <field name="updated_by" readonly="1"/>
+                                <field name="create_date" readonly="1"/>
+                                <field name="write_date" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                    <group>
+                        <field name="notes" placeholder="Order notes..."/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ezy_dealer_order_search" model="ir.ui.view">
+        <field name="name">ezy.dealer.order.search</field>
+        <field name="model">ezy.dealer.order</field>
+        <field name="arch" type="xml">
+            <search string="Search Orders">
+                <field name="name"/>
+                <field name="sender_partner_id"/>
+                <field name="receiver_partner_id"/>
+                <separator/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Submitted" name="submitted" domain="[('state', '=', 'submitted')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rejected" name="rejected" domain="[('state', '=', 'rejected')]"/>
+                <filter string="Shipped" name="shipped" domain="[('state', '=', 'shipped')]"/>
+                <filter string="Delivered" name="delivered" domain="[('state', '=', 'delivered')]"/>
+                <separator/>
+                <filter string="To Company" name="to_company"
+                        domain="[('order_type', '=', 'distributor_to_company')]"/>
+                <filter string="To Distributor" name="to_distributor"
+                        domain="[('order_type', '=', 'dealer_to_distributor')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Order Type" name="group_type" context="{'group_by': 'order_type'}"/>
+                    <filter string="Sender" name="group_sender" context="{'group_by': 'sender_partner_id'}"/>
+                    <filter string="Receiver" name="group_receiver" context="{'group_by': 'receiver_partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ezy_dealer_order" model="ir.actions.act_window">
+        <field name="name">Orders</field>
+        <field name="res_model">ezy.dealer.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_ezy_dealer_order_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_ezy_dealer_order_form')}),
+        ]"/>
+        <field name="search_view_id" ref="view_ezy_dealer_order_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first order!</p>
+            <p>Place orders to your suppliers (company or distributor).</p>
+        </field>
+    </record>
+
+    <!-- ========================================================= -->
+    <!-- 6. ORDER LINE                                             -->
+    <!-- ========================================================= -->
+
+    <record id="view_ezy_dealer_order_line_list" model="ir.ui.view">
+        <field name="name">ezy.dealer.order.line.list</field>
+        <field name="model">ezy.dealer.order.line</field>
+        <field name="arch" type="xml">
+            <list string="Order Lines" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="order_id"/>
+                <field name="product_id"/>
+                <field name="bundle_id"/>
+                <field name="name"/>
+                <field name="quantity"/>
+                <field name="unit_price"/>
+                <field name="discount" optional="show"/>
+                <field name="subtotal"/>
+                <field name="tax_amount" optional="hide"/>
+                <field name="total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ezy_dealer_order_line_form" model="ir.ui.view">
+        <field name="name">ezy.dealer.order.line.form</field>
+        <field name="model">ezy.dealer.order.line</field>
+        <field name="arch" type="xml">
+            <form string="Order Line">
+                <group>
+                    <group>
+                        <field name="order_id"/>
+                        <field name="product_id"/>
+                        <field name="bundle_id"/>
+                        <field name="name"/>
+                    </group>
+                    <group>
+                        <field name="quantity"/>
+                        <field name="unit_price"/>
+                        <field name="discount"/>
+                        <field name="tax_rate"/>
+                        <field name="subtotal"/>
+                        <field name="tax_amount"/>
+                        <field name="total"/>
+                        <field name="sequence"/>
+                    </group>
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ezy_dealer_order_line" model="ir.actions.act_window">
+        <field name="name">Order Lines</field>
+        <field name="res_model">ezy.dealer.order.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="target">current</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_ezy_dealer_order_line_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_ezy_dealer_order_line_form')}),
+        ]"/>
+    </record>
+
+</odoo>

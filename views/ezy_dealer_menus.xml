@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Top-level menu -->
+    <menuitem id="menu_ezy_dealer_root"
+              name="EzyDealer"
+              web_icon="ezy_dealer,static/description/icon.svg"
+              sequence="5"/>
+
+    <!-- ========================================================= -->
+    <!-- Products                                                  -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_ezy_dealer_products"
+              name="Products"
+              parent="menu_ezy_dealer_root"
+              action="action_ezy_dealer_product"
+              sequence="10"/>
+
+    <!-- ========================================================= -->
+    <!-- Orders                                                    -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_ezy_dealer_orders"
+              name="Orders"
+              parent="menu_ezy_dealer_root"
+              sequence="20"/>
+
+    <menuitem id="menu_ezy_dealer_all_orders"
+              name="All Orders"
+              parent="menu_ezy_dealer_orders"
+              action="action_ezy_dealer_order"
+              sequence="1"/>
+
+    <menuitem id="menu_ezy_dealer_my_orders"
+              name="My Orders"
+              parent="menu_ezy_dealer_orders"
+              action="action_ezy_dealer_order"
+              sequence="2"/>
+
+    <!-- ========================================================= -->
+    <!-- Bundles                                                   -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_ezy_dealer_bundles"
+              name="Bundles"
+              parent="menu_ezy_dealer_root"
+              action="action_ezy_dealer_bundle"
+              sequence="30"/>
+
+    <!-- ========================================================= -->
+    <!-- Invoices                                                  -->
+    <!-- ========================================================= -->
+    <menuitem id="menu_ezy_dealer_invoices"
+              name="Invoices"
+              parent="menu_ezy_dealer_root"
+              action="account.action_move_out_invoice_type"
+              sequence="50"/>
+
+    <!-- ========================================================= -->
+    <!-- Built-in Apps (Contacts, CRM, Inventory, Purchase, Sales) -->
+    <!-- ========================================================= -->
+
+    <menuitem id="menu_ezy_dealer_contacts"
+              name="Contacts"
+              parent="menu_ezy_dealer_root"
+              action="contacts.action_contacts"
+              sequence="60"/>
+
+    <menuitem id="menu_ezy_dealer_crm"
+              name="CRM Pipeline"
+              parent="menu_ezy_dealer_root"
+              action="crm.crm_lead_action_pipeline"
+              sequence="70"/>
+
+    <menuitem id="menu_ezy_dealer_inventory"
+              name="Inventory"
+              parent="menu_ezy_dealer_root"
+              action="stock.action_picking_tree_all"
+              sequence="80"/>
+
+    <menuitem id="menu_ezy_dealer_purchase"
+              name="Purchase Orders"
+              parent="menu_ezy_dealer_root"
+              action="purchase.purchase_rfq"
+              sequence="90"/>
+
+    <menuitem id="menu_ezy_dealer_sales"
+              name="Sales Orders"
+              parent="menu_ezy_dealer_root"
+              action="sale.action_orders"
+              sequence="100"/>
+
+    <menuitem id="menu_ezy_dealer_website"
+              name="Website"
+              parent="menu_ezy_dealer_root"
+              action="website.action_website_pages_list"
+              sequence="110"/>
+
+</odoo>
