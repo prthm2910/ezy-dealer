@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- Invoices List                                              -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_invoices_list" name="My Invoices">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <h1 class="mb-4">My Invoices</h1>
+
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Order</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="invoices" t-as="inv">
+                                <tr>
+                                    <td><span t-field="inv.name"/></td>
+                                    <td><span t-field="inv.ref"/></td>
+                                    <td><span t-field="inv.invoice_date"/></td>
+                                    <td><span t-field="inv.amount_total"/></td>
+                                    <td>
+                                        <span t-attf-class="badge #{'bg-success' if inv.payment_state == 'paid' else 'bg-warning' if inv.payment_state == 'not_paid' else 'bg-info' if inv.payment_state == 'in_payment' else 'bg-secondary'}"
+                                              t-esc="inv.payment_state.title().replace('_', ' ')"/>
+                                    </td>
+                                    <td>
+                                        <a t-att-href="'/my/invoices/%s' % inv.id"
+                                           class="btn btn-sm btn-outline-primary">View</a>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p class="text-muted" t-if="not invoices">No invoices yet. Invoices are generated when your orders are approved.</p>
+
+                    <!-- Pager -->
+                    <div t-if="pager and pager['page_count'] > 1" class="d-flex justify-content-center">
+                        <nav>
+                            <ul class="pagination">
+                                <li t-att-class="'page-item' if not pager['page_prev'] else ''">
+                                    <a t-if="pager['page_prev']" t-att-href="'%s/page/%s' % (pager['url'], pager['page_prev'])" class="page-link">«</a>
+                                    <span t-else="" class="page-link disabled">«</span>
+                                </li>
+                                <li class="page-item disabled">
+                                    <span class="page-link">Page <t t-esc="pager['page']"/> of <t t-esc="pager['page_count']"/></span>
+                                </li>
+                                <li t-att-class="'page-item' if not pager['page_next'] else ''">
+                                    <a t-if="pager['page_next']" t-att-href="'%s/page/%s' % (pager['url'], pager['page_next'])" class="page-link">»</a>
+                                    <span t-else="" class="page-link disabled">»</span>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ========================================================= -->
+    <!-- Invoice Detail                                             -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_invoice_detail" name="Invoice Detail">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <a href="/my/invoices" class="text-decoration-none mb-3 d-inline-block">← Back to Invoices</a>
+                    <h1 class="mb-4" t-esc="invoice.name"/>
+
+                    <div class="row">
+                        <!-- Invoice info -->
+                        <div class="col-md-6">
+                            <h5>Invoice Details</h5>
+                            <table class="table table-bordered">
+                                <tbody>
+                                    <tr><th class="w-25">Invoice #</th><td><span t-field="invoice.name"/></td></tr>
+                                    <tr><th>Order Ref</th><td><span t-field="invoice.ref"/></td></tr>
+                                    <tr><th>Date</th><td><span t-field="invoice.invoice_date"/></td></tr>
+                                    <tr><th>Status</th><td><span t-attf-class="badge #{'bg-success' if invoice.payment_state == 'paid' else 'bg-warning'}" t-esc="invoice.payment_state.title().replace('_', ' ')"/></td></tr>
+                                    <tr><th>Billed To</th><td><span t-field="invoice.partner_id.name"/></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Amounts</h5>
+                            <table class="table table-bordered">
+                                <tbody>
+                                    <tr><th class="w-25">Untaxed</th><td><span t-field="invoice.amount_untaxed"/></td></tr>
+                                    <tr><th>Tax</th><td><span t-field="invoice.amount_tax"/></td></tr>
+                                    <tr class="table-primary"><th>Total</th><td><strong><span t-field="invoice.amount_total"/></strong></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Payment section (sender only, when unpaid) -->
+                    <t t-if="can_pay">
+                        <div class="card mb-4 mt-4">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-0">Payment</h5>
+                                    <p class="text-muted mb-0">Confirm that you've settled this invoice outside the platform.</p>
+                                </div>
+                                <form method="post" t-att-action="'/my/invoices/%s/pay' % invoice.id" class="d-inline">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-success" onclick="return confirm('Mark this invoice as paid?')">Mark as Paid</button>
+                                </form>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Payment feedback -->
+                    <div t-if="request.params.get('action') == 'paid'" class="alert alert-success alert-dismissible fade show">
+                        Invoice has been marked as paid.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Invoice lines -->
+                    <h5 class="mt-4">Line Items</h5>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th class="text-end">Quantity</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="invoice.invoice_line_ids" t-as="line">
+                                <tr>
+                                    <td><span t-field="line.name"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td class="text-end"><span t-field="line.price_unit"/></td>
+                                    <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

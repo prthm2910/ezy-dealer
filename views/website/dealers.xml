@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- Admin: Distributors List                                   -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_distributors_list" name="Distributors">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <h1 class="mb-4">Distributors</h1>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>City</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="distributors" t-as="dist">
+                                <tr>
+                                    <td><span t-field="dist.name"/></td>
+                                    <td><span t-field="dist.email"/></td>
+                                    <td><span t-field="dist.phone"/></td>
+                                    <td><span t-field="dist.city"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p class="text-muted" t-if="not distributors">No distributors found.</p>
+                    <div t-if="pager and pager['page_count'] > 1" class="d-flex justify-content-center">
+                        <nav>
+                            <ul class="pagination">
+                                <li t-att-class="'page-item' if not pager['page_prev'] else ''">
+                                    <a t-if="pager['page_prev']" t-att-href="'%s/page/%s' % (pager['url'], pager['page_prev'])" class="page-link">«</a>
+                                    <span t-else="" class="page-link disabled">«</span>
+                                </li>
+                                <li class="page-item disabled">
+                                    <span class="page-link">Page <t t-esc="pager['page']"/> of <t t-esc="pager['page_count']"/></span>
+                                </li>
+                                <li t-att-class="'page-item' if not pager['page_next'] else ''">
+                                    <a t-if="pager['page_next']" t-att-href="'%s/page/%s' % (pager['url'], pager['page_next'])" class="page-link">»</a>
+                                    <span t-else="" class="page-link disabled">»</span>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ========================================================= -->
+    <!-- Admin: Dealers List                                        -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_admin_dealers_list" name="Dealers">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <h1 class="mb-4">Dealers</h1>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>City</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="dealers" t-as="dealer">
+                                <tr>
+                                    <td><span t-field="dealer.name"/></td>
+                                    <td><span t-field="dealer.email"/></td>
+                                    <td><span t-field="dealer.phone"/></td>
+                                    <td><span t-field="dealer.city"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p class="text-muted" t-if="not dealers">No dealers found.</p>
+                    <div t-if="pager and pager['page_count'] > 1" class="d-flex justify-content-center">
+                        <nav>
+                            <ul class="pagination">
+                                <li t-att-class="'page-item' if not pager['page_prev'] else ''">
+                                    <a t-if="pager['page_prev']" t-att-href="'%s/page/%s' % (pager['url'], pager['page_prev'])" class="page-link">«</a>
+                                    <span t-else="" class="page-link disabled">«</span>
+                                </li>
+                                <li class="page-item disabled">
+                                    <span class="page-link">Page <t t-esc="pager['page']"/> of <t t-esc="pager['page_count']"/></span>
+                                </li>
+                                <li t-att-class="'page-item' if not pager['page_next'] else ''">
+                                    <a t-if="pager['page_next']" t-att-href="'%s/page/%s' % (pager['url'], pager['page_next'])" class="page-link">»</a>
+                                    <span t-else="" class="page-link disabled">»</span>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ========================================================= -->
+    <!-- Distributor: My Dealers                                    -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_dealers" name="My Dealers">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <h1 class="mb-4">My Dealers</h1>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>City</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="dealers" t-as="dealer">
+                                <tr>
+                                    <td><span t-field="dealer.name"/></td>
+                                    <td><span t-field="dealer.email"/></td>
+                                    <td><span t-field="dealer.phone"/></td>
+                                    <td><span t-field="dealer.city"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p class="text-muted" t-if="not dealers">No dealers assigned to you yet.</p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

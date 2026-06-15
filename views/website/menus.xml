@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- Website Top Menu                                          -->
+    <!-- ========================================================= -->
+
+    <!-- Find the website's top menu and add our items -->
+    <record id="ezy_dealer_website_menu_root" model="website.menu">
+        <field name="name">My Dashboard</field>
+        <field name="url">/my/dashboard</field>
+        <field name="sequence" eval="10"/>
+        <field name="website_id" ref="website.default_website"/>
+    </record>
+
+    <record id="ezy_dealer_website_menu_catalog" model="website.menu">
+        <!-- Reserved for future implementation -->
+        <field name="name">Catalog</field>
+        <field name="url">/my/catalog</field>
+        <field name="sequence" eval="20"/>
+        <field name="parent_id" ref="ezy_dealer_website_menu_root"/>
+        <field name="website_id" ref="website.default_website"/>
+    </record>
+
+    <record id="ezy_dealer_website_menu_orders" model="website.menu">
+        <field name="name">Orders</field>
+        <field name="url">/my/orders</field>
+        <field name="sequence" eval="30"/>
+        <field name="parent_id" ref="ezy_dealer_website_menu_root"/>
+        <field name="website_id" ref="website.default_website"/>
+    </record>
+
+    <record id="ezy_dealer_website_menu_new_order" model="website.menu">
+        <field name="name">New Order</field>
+        <field name="url">/my/orders/new</field>
+        <field name="sequence" eval="31"/>
+        <field name="parent_id" ref="ezy_dealer_website_menu_root"/>
+        <field name="website_id" ref="website.default_website"/>
+    </record>
+
+    <!-- Distributor-only menus -->
+
+    <record id="ezy_dealer_website_menu_bundles" model="website.menu">
+        <field name="name">Bundles</field>
+        <field name="url">/my/bundles</field>
+        <field name="sequence" eval="50"/>
+        <field name="parent_id" ref="ezy_dealer_website_menu_root"/>
+        <field name="website_id" ref="website.default_website"/>
+        <field name="group_ids" eval="[(4, ref('ezy_dealer.group_distributor_manager'))]"/>
+    </record>
+
+    <record id="ezy_dealer_website_menu_dealers" model="website.menu">
+        <field name="name">Dealers</field>
+        <field name="url">/my/dealers</field>
+        <field name="sequence" eval="60"/>
+        <field name="parent_id" ref="ezy_dealer_website_menu_root"/>
+        <field name="website_id" ref="website.default_website"/>
+        <field name="group_ids" eval="[(4, ref('ezy_dealer.group_distributor_manager'))]"/>
+    </record>
+
+    <!-- Admin-only menus -->
+    <record id="ezy_dealer_website_menu_products" model="website.menu">
+        <field name="name">Products</field>
+        <field name="url">/my/products</field>
+        <field name="sequence" eval="75"/>
+        <field name="parent_id" ref="ezy_dealer_website_menu_root"/>
+        <field name="website_id" ref="website.default_website"/>
+        <field name="group_ids" eval="[(4, ref('ezy_dealer.group_company_admin'))]"/>
+    </record>
+
+    <record id="ezy_dealer_website_menu_invoices" model="website.menu">
+        <field name="name">Invoices</field>
+        <field name="url">/my/invoices</field>
+        <field name="sequence" eval="76"/>
+        <field name="parent_id" ref="ezy_dealer_website_menu_root"/>
+        <field name="website_id" ref="website.default_website"/>
+        <field name="group_ids" eval="[(4, ref('ezy_dealer.group_company_admin'))]"/>
+    </record>
+
+    <record id="ezy_dealer_website_menu_distributors" model="website.menu">
+        <field name="name">Distributors</field>
+        <field name="url">/my/distributors</field>
+        <field name="sequence" eval="77"/>
+        <field name="parent_id" ref="ezy_dealer_website_menu_root"/>
+        <field name="website_id" ref="website.default_website"/>
+        <field name="group_ids" eval="[(4, ref('ezy_dealer.group_company_admin'))]"/>
+    </record>
+
+    <record id="ezy_dealer_website_menu_admin_dealers" model="website.menu">
+        <field name="name">Dealers</field>
+        <field name="url">/my/dealers</field>
+        <field name="sequence" eval="78"/>
+        <field name="parent_id" ref="ezy_dealer_website_menu_root"/>
+        <field name="website_id" ref="website.default_website"/>
+        <field name="group_ids" eval="[(4, ref('ezy_dealer.group_company_admin'))]"/>
+    </record>
+
+    <!-- Dealer-only menus -->
+    <record id="ezy_dealer_website_menu_tickets" model="website.menu">
+        <field name="name">Support</field>
+        <field name="url">/my/tickets</field>
+        <field name="sequence" eval="70"/>
+        <field name="parent_id" ref="ezy_dealer_website_menu_root"/>
+        <field name="website_id" ref="website.default_website"/>
+        <field name="group_ids" eval="[(4, ref('ezy_dealer.group_dealer'))]"/>
+    </record>
+
+</odoo>

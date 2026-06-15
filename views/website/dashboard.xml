@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- Dashboard (role-specific)                                  -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_dashboard" name="EzyDealer Dashboard">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <h1 class="mb-4"><t t-esc="page_title"/></h1>
+
+                    <!-- Company Admin: Platform Overview -->
+                    <t t-if="partner.partner_type == 'company'">
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <a href="/my/distributors" class="text-decoration-none text-reset">
+                                    <div class="card text-white bg-primary h-100" style="cursor:pointer;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Distributors</h5>
+                                            <h2 t-esc="distributor_count"/>
+                                            <p class="mb-0"><small>Click to view all</small></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="/my/dealers" class="text-decoration-none text-reset">
+                                    <div class="card text-white bg-success h-100" style="cursor:pointer;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Dealers</h5>
+                                            <h2 t-esc="dealer_count"/>
+                                            <p class="mb-0"><small>Click to view all</small></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="/my/products" class="text-decoration-none text-reset">
+                                    <div class="card text-white bg-info h-100" style="cursor:pointer;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Products</h5>
+                                            <h2 t-esc="product_count"/>
+                                            <p class="mb-0"><small>Click to manage</small></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="/my/orders" class="text-decoration-none text-reset">
+                                    <div class="card text-white bg-warning h-100" style="cursor:pointer;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Orders</h5>
+                                            <h2 t-esc="order_count"/>
+                                            <p class="mb-0"><small>Click to view all</small></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                        <h3 class="mt-4">All Platform Orders</h3>
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Sender</th>
+                                    <th>Receiver</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="orders" t-as="order">
+                                    <tr>
+                                        <td><span t-esc="'Distributor → Company' if order.order_type == 'distributor_to_company' else 'Dealer → Distributor'"/></td>
+                                        <td><span t-field="order.sender_partner_id"/></td>
+                                        <td><span t-field="order.receiver_partner_id"/></td>
+                                        <td>
+                                            <span t-attf-class="badge #{'bg-success' if order.state in ('approved', 'shipped', 'delivered') else 'bg-warning' if order.state == 'submitted' else 'bg-danger' if order.state in ('rejected', 'cancelled') else 'bg-secondary'}"
+                                                  t-field="order.state"/>
+                                        </td>
+                                        <td><span t-field="order.date_order"/></td>
+                                        <td><span t-field="order.amount_total"/></td>
+                                        <td>
+                                            <a t-att-href="'/my/orders/' + str(order.id)" class="btn btn-sm btn-outline-primary">View</a>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p class="text-muted" t-if="not orders">No orders yet.</p>
+                    </t>
+
+                    <!-- Distributor Dashboard -->
+                    <t t-if="partner.partner_type == 'distributor'">
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <a href="/my/orders" class="text-decoration-none text-reset">
+                                    <div class="card text-white bg-primary h-100" style="cursor:pointer;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">My Orders</h5>
+                                            <h2 t-esc="len(orders)"/>
+                                            <p class="mb-0"><small>Click to view all</small></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="/my/orders" class="text-decoration-none text-reset">
+                                    <div class="card text-white bg-success h-100" style="cursor:pointer;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Dealer Orders</h5>
+                                            <h2 t-esc="len(dealer_orders)"/>
+                                            <p class="mb-0"><small>Click to review</small></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="/my/bundles" class="text-decoration-none text-reset">
+                                    <div class="card text-white bg-warning h-100" style="cursor:pointer;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Bundles</h5>
+                                            <h2 t-esc="bundle_count"/>
+                                            <p class="mb-0"><small>Click to manage</small></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <a href="/my/dealers" class="text-decoration-none text-reset">
+                                    <div class="card h-100" style="cursor:pointer;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Dealers</h5>
+                                            <h2 t-esc="dealer_count"/>
+                                            <p class="mb-0"><small>Click to manage</small></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
+                        <h3 class="mt-4">Recent Orders</h3>
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Sender</th>
+                                    <th>Receiver</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="orders" t-as="order">
+                                    <tr>
+                                        <td><span t-esc="'Distributor → Company' if order.order_type == 'distributor_to_company' else 'Dealer → Distributor'"/></td>
+                                        <td><span t-field="order.sender_partner_id"/></td>
+                                        <td><span t-field="order.receiver_partner_id"/></td>
+                                        <td>
+                                            <span t-attf-class="badge #{'bg-success' if order.state in ('approved', 'shipped', 'delivered') else 'bg-warning' if order.state == 'submitted' else 'bg-danger' if order.state in ('rejected', 'cancelled') else 'bg-secondary'}"
+                                                  t-field="order.state"/>
+                                        </td>
+                                        <td><span t-field="order.date_order"/></td>
+                                        <td><span t-field="order.amount_total"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p class="text-muted" t-if="not orders">No orders yet.</p>
+                    </t>
+
+                    <!-- Dealer Dashboard -->
+                    <t t-if="partner.partner_type == 'dealer'">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <a href="/my/orders" class="text-decoration-none text-reset">
+                                    <div class="card text-white bg-primary h-100" style="cursor:pointer;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">My Orders</h5>
+                                            <h2 t-esc="len(orders)"/>
+                                            <p class="mb-0"><small>Click to view all</small></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="/my/tickets" class="text-decoration-none text-reset">
+                                    <div class="card text-white bg-info h-100" style="cursor:pointer;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Support</h5>
+                                            <p>Need help? Open a ticket</p>
+                                            <p class="mb-0"><small>Click to view</small></p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
+                        <h3 class="mt-4">Recent Orders</h3>
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Receiver</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="orders" t-as="order">
+                                    <tr>
+                                        <td><span t-field="order.receiver_partner_id"/></td>
+                                        <td>
+                                            <span t-attf-class="badge #{'bg-success' if order.state in ('approved', 'shipped', 'delivered') else 'bg-warning' if order.state == 'submitted' else 'bg-danger' if order.state in ('rejected', 'cancelled') else 'bg-secondary'}"
+                                                  t-field="order.state"/>
+                                        </td>
+                                        <td><span t-field="order.date_order"/></td>
+                                        <td><span t-field="order.amount_total"/></td>
+                                        <td>
+                                            <a t-att-href="'/my/orders/' + str(order.id)" class="btn btn-sm btn-outline-primary">View</a>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p class="text-muted" t-if="not orders">No orders yet. <a href="/my/orders/new">Place your first order</a>.</p>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- Dealer: Support Tickets                                    -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_tickets" name="Support Tickets">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <h1 class="mb-4">Support Tickets</h1>
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5>Submit a Support Request</h5>
+                            <p class="text-muted">Contact your distributor directly for support. You can reach them at:</p>
+                            <p><strong>Email:</strong> <span t-field="partner.distributor_id.email"/></p>
+                            <p><strong>Phone:</strong> <span t-field="partner.distributor_id.phone"/></p>
+                        </div>
+                    </div>
+
+                    <h4 class="mt-4">Recent Order Communications</h4>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Message</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="messages" t-as="msg">
+                                <tr>
+                                    <td><span t-field="msg.create_date"/></td>
+                                    <td><span t-field="msg.body"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p class="text-muted" t-if="not messages">No messages yet.</p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

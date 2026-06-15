@@ -1,0 +1,526 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- Orders List                                                -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_orders_list" name="My Orders">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <div class="d-flex justify-content-between mb-4">
+                        <h1>My Orders</h1>
+                        <a t-if="partner.partner_type != 'company'" href="/my/orders/new" class="btn btn-primary">New Order</a>
+                    </div>
+
+                    <div t-if="request.params.get('submitted')" class="alert alert-success alert-dismissible fade show">
+                        Order submitted successfully!
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Sender</th>
+                                <th>Receiver</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Required By</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="orders" t-as="order">
+                                <tr>
+                                    <td><span t-esc="'Distributor → Company' if order.order_type == 'distributor_to_company' else 'Dealer → Distributor'"/></td>
+                                    <td><span t-field="order.sender_partner_id"/></td>
+                                    <td><span t-field="order.receiver_partner_id"/></td>
+                                    <td>
+                                        <span t-attf-class="badge #{'bg-success' if order.state in ('approved', 'shipped', 'delivered') else 'bg-warning' if order.state == 'submitted' else 'bg-danger' if order.state in ('rejected', 'cancelled') else 'bg-secondary'}"
+                                              t-field="order.state"/>
+                                    </td>
+                                    <td><span t-field="order.date_order"/></td>
+                                    <td><span t-field="order.date_required"/></td>
+                                    <td><span t-field="order.amount_total"/></td>
+                                    <td>
+                                        <a t-att-href="'/my/orders/' + str(order.id)" class="btn btn-sm btn-outline-primary">View</a>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p class="text-muted" t-if="not orders">No orders yet. <a href="/my/orders/new">Place your first order</a>.</p>
+
+                    <!-- Pager -->
+                    <div t-if="pager and pager['page_count'] > 1" class="d-flex justify-content-center">
+                        <nav>
+                            <ul class="pagination">
+                                <li t-att-class="'page-item' if not pager['page_prev'] else ''">
+                                    <a t-if="pager['page_prev']" t-att-href="'%s/page/%s' % (pager['url'], pager['page_prev'])" class="page-link">«</a>
+                                    <span t-else="" class="page-link disabled">«</span>
+                                </li>
+                                <li class="page-item disabled">
+                                    <span class="page-link">Page <t t-esc="pager['page']"/> of <t t-esc="pager['page_count']"/></span>
+                                </li>
+                                <li t-att-class="'page-item' if not pager['page_next'] else ''">
+                                    <a t-if="pager['page_next']" t-att-href="'%s/page/%s' % (pager['url'], pager['page_next'])" class="page-link">»</a>
+                                    <span t-else="" class="page-link disabled">»</span>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ========================================================= -->
+    <!-- Order Form (New / Edit)                                    -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_order_form" name="New Order">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <h1 class="mb-4">New Order</h1>
+                    <form action="/my/orders/submit" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="order_type" t-att-value="order_type"/>
+                        <input type="hidden" name="receiver_id" t-att-value="receiver.id if receiver else 0"/>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Order Type</label>
+                                <input type="text" class="form-control" readonly="1" t-att-value="'Distributor to Company' if order_type == 'distributor_to_company' else 'Dealer to Distributor'"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Receiver</label>
+                                <input type="text" class="form-control" readonly="1" t-att-value="receiver.name if receiver else ''"/>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Required By</label>
+                                <input type="date" name="date_required" class="form-control" required="required"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Notes</label>
+                                <textarea name="notes" class="form-control" rows="2" placeholder="Order notes..."/>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4 mb-3">Order Lines</h4>
+                        <div id="order-lines">
+                            <div class="row mb-2 g-2 align-items-end line-item" data-index="0">
+                                <div class="col-md-4">
+                                    <label class="form-label">Product / Bundle</label>
+                                    <select class="form-select product-select" data-index="0" name="product_id_0">
+                                        <option value="0">Select product...</option>
+                                        <t t-foreach="products" t-as="p">
+                                            <option t-att-value="p.id" t-att-data-price="p.list_price" t-att-data-name="p.name" t-att-data-product-id="p.id"><t t-esc="p.name"/> (<t t-esc="p.default_code"/>) — <t t-esc="p.list_price"/></option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Quantity</label>
+                                    <input type="number" class="form-control" name="quantity_0" min="1" value="1"/>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Unit Price</label>
+                                    <input type="number" class="form-control unit-price-input" name="unit_price_0" step="0.01" min="0" readonly="readonly"/>
+                                </div>
+                                <input type="hidden" name="name_0" value=""/>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary mb-3" id="add-line">+ Add Line</button>
+
+                        <hr/>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Submit Order</button>
+                            <a href="/my/orders" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </t>
+        <!-- Inline JS for Add Line button and Product Name population -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                /**
+                 * Product deduplication: rebuild options from plain data
+                 * (never hold DOM references).  Use disabled=hidden instead
+                 * of removing options, so the user's current selection is
+                 * never lost.
+                 */
+
+                var originalOptions = [];  // array of arrays of {value,text,price,name,productId}
+
+                function captureOriginals() {
+                    originalOptions = [];
+                    document.querySelectorAll('#order-lines select.product-select').forEach(function(sel) {
+                        var list = [];
+                        for (var i = 0; i &lt; sel.options.length; i++) {
+                            var o = sel.options[i];
+                            list.push({
+                                value: o.value,
+                                text: o.text,
+                                price: o.getAttribute('data-price') || '',
+                                name: o.getAttribute('data-name') || '',
+                                productId: o.getAttribute('data-product-id') || ''
+                            });
+                        }
+                        originalOptions.push(list);
+                    });
+                }
+
+                function updateDropdowns() {
+                    var selects = document.querySelectorAll('#order-lines select.product-select');
+                    // First pass: collect what EVERY dropdown currently has selected
+                    var currentVals = [];
+                    selects.forEach(function(s) {
+                        currentVals.push(s.value || '0');
+                    });
+                    // Build a set of values that are taken (selected in another line)
+                    var taken = {};
+                    currentVals.forEach(function(v) {
+                        if (v !== '0') taken[v] = true;
+                    });
+                    // Second pass: rebuild each select
+                    selects.forEach(function(sel, idx) {
+                        var ownVal = currentVals[idx];
+                        var src = originalOptions[idx] || originalOptions[0] || [];
+                        // Clear
+                        while (sel.options.length) sel.remove(0);
+                        // Re-add
+                        for (var i = 0; i &lt; src.length; i++) {
+                            var o = src[i];
+                            // Skip entirely if another line owns this product
+                            if (o.value !== '0' &amp;&amp; o.value !== ownVal &amp;&amp; taken[o.value]) {
+                                continue;
+                            }
+                            var opt = document.createElement('option');
+                            opt.value = o.value;
+                            opt.text = o.text;
+                            if (o.price) opt.setAttribute('data-price', o.price);
+                            if (o.name) opt.setAttribute('data-name', o.name);
+                            if (o.productId) opt.setAttribute('data-product-id', o.productId);
+                            // Re-select the value this dropdown had before the rebuild
+                            if (o.value === ownVal) opt.selected = true;
+                            sel.add(opt);
+                        }
+                    });
+                }
+
+                // --- event delegation for product change ---
+                var orderLines = document.getElementById('order-lines');
+                orderLines.addEventListener('change', function(e) {
+                    var sel = e.target;
+                    if (!sel || !sel.classList.contains('product-select')) return;
+                    var idx = sel.getAttribute('data-index') || '';
+                    var opt = sel.options[sel.selectedIndex];
+                    if (!opt) return;
+
+                    // Populate name hidden input
+                    var nameInput = document.querySelector('input[name="name_' + idx + '"]');
+                    if (nameInput) {
+                        nameInput.value = opt.getAttribute('data-name') || opt.text.split(' (')[0] || '';
+                    }
+                    // Populate unit price input
+                    var lineEl = sel.closest('.line-item');
+                    var priceInput = lineEl ? lineEl.querySelector('.unit-price-input') : null;
+                    if (!priceInput) priceInput = document.querySelector('input[name="unit_price_' + idx + '"]');
+                    if (priceInput) {
+                        priceInput.value = opt.getAttribute('data-price') || '0';
+                    }
+
+                    updateDropdowns();
+                });
+
+                // --- capture &amp; initialise ---
+                captureOriginals();
+                updateDropdowns();
+
+                // --- Add Line ---
+                var addBtn = document.getElementById('add-line');
+                if (!addBtn) return;
+                addBtn.addEventListener('click', function() {
+                    var container = document.getElementById('order-lines');
+                    var lines = container.querySelectorAll('.line-item');
+                    var newIndex = lines.length;
+
+                    var firstLine = lines[0].cloneNode(true);
+                    firstLine.classList.remove('d-none');
+                    firstLine.setAttribute('data-index', newIndex);
+
+                    firstLine.querySelectorAll('input, select').forEach(function(el) {
+                        ['name', 'id', 'data-index'].forEach(function(aname) {
+                            var v = el.getAttribute(aname);
+                            if (v &amp;&amp; /_\d+$/.test(v)) {
+                                el.setAttribute(aname, v.replace(/_\d+$/, '_' + newIndex));
+                            }
+                        });
+                    });
+
+                    // Reset all input values on the cloned line
+                    firstLine.querySelectorAll('input[name^="quantity_"]').forEach(function(el) { el.value = 1; });
+                    firstLine.querySelectorAll('input[type="hidden"]').forEach(function(el) { el.value = ''; });
+                    firstLine.querySelectorAll('.unit-price-input').forEach(function(el) { el.value = ''; });
+
+                    var sel = firstLine.querySelector('select.product-select');
+                    if (sel) {
+                        // Populate select from the ORIGINAL stored data (not the filtered DOM copy)
+                        var src = originalOptions[0] || [];
+                        while (sel.options.length) sel.remove(0);
+                        for (var j = 0; j &lt; src.length; j++) {
+                            var o = src[j];
+                            var opt = document.createElement('option');
+                            opt.value = o.value;
+                            opt.text = o.text;
+                            if (o.price) opt.setAttribute('data-price', o.price);
+                            if (o.name) opt.setAttribute('data-name', o.name);
+                            if (o.productId) opt.setAttribute('data-product-id', o.productId);
+                            sel.add(opt);
+                        }
+                        sel.selectedIndex = 0;
+                    }
+
+                    container.appendChild(firstLine);
+                    // Extend originalOptions so the new line has its own data slot
+                    originalOptions.push((originalOptions[0] || []).slice());
+
+                    updateDropdowns();
+                });
+            });
+        </script>
+    </template>
+
+    <!-- ========================================================= -->
+    <!-- Order Detail                                               -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_order_detail" name="Order Detail">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <div class="d-flex justify-content-between mb-4">
+                        <h1>Order <span t-field="order.name"/></h1>
+                        <a href="/my/orders" class="btn btn-secondary">Back to Orders</a>
+                    </div>
+
+                    <!-- Action feedback -->
+                    <div t-if="request.params.get('action') == 'submitted'" class="alert alert-success alert-dismissible fade show">
+                        Order submitted successfully!
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    <div t-if="request.params.get('action') == 'approved'" class="alert alert-success alert-dismissible fade show">
+                        Order approved. Invoice created.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    <div t-if="request.params.get('action') == 'rejected'" class="alert alert-warning alert-dismissible fade show">
+                        Order has been rejected.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    <div t-if="request.params.get('action') == 'shipped'" class="alert alert-success alert-dismissible fade show">
+                        Order has been shipped!
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    <div t-if="request.params.get('action') == 'delivered'" class="alert alert-success alert-dismissible fade show">
+                        Delivery confirmed!
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    <div t-if="request.params.get('action') == 'cancelled'" class="alert alert-danger alert-dismissible fade show">
+                        Order has been cancelled.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <strong>Order Type:</strong><br/>
+                                    <span t-esc="'Distributor → Company' if order.order_type == 'distributor_to_company' else 'Dealer → Distributor'"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Status:</strong><br/>
+                                    <span t-attf-class="badge #{'bg-success' if order.state in ('approved', 'shipped', 'delivered') else 'bg-warning' if order.state == 'submitted' else 'bg-danger' if order.state in ('rejected', 'cancelled') else 'bg-secondary'}"
+                                          t-field="order.state"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Date Ordered:</strong><br/>
+                                    <span t-field="order.date_order"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Required By:</strong><br/>
+                                    <span t-field="order.date_required"/>
+                                </div>
+                            </div>
+                            <div class="row mt-3">
+                                <div class="col-md-3">
+                                    <strong>Sender:</strong><br/>
+                                    <span t-field="order.sender_partner_id"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Receiver:</strong><br/>
+                                    <span t-field="order.receiver_partner_id"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Date Approved:</strong><br/>
+                                    <span t-field="order.date_approved"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong>Date Delivered:</strong><br/>
+                                    <span t-field="order.date_delivered"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Action Buttons -->
+                    <t t-if="can_submit or can_approve or can_reject or can_ship or can_deliver or can_cancel">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <strong class="mb-2 d-block">Actions</strong>
+                                <div class="d-flex gap-2">
+                                    <t t-if="can_submit">
+                                        <form method="post" action="/my/orders/submit_order" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="order_id" t-att-value="order.id"/>
+                                            <button type="submit" class="btn btn-primary">Submit Order</button>
+                                        </form>
+                                    </t>
+                                    <t t-if="can_approve">
+                                        <form method="post" action="/my/orders/approve" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="order_id" t-att-value="order.id"/>
+                                            <button type="submit" class="btn btn-success">Approve</button>
+                                        </form>
+                                    </t>
+                                    <t t-if="can_reject">
+                                        <form method="post" action="/my/orders/reject" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="order_id" t-att-value="order.id"/>
+                                            <button type="submit" class="btn btn-danger">Reject</button>
+                                        </form>
+                                    </t>
+                                    <t t-if="can_ship">
+                                        <form method="post" action="/my/orders/ship" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="order_id" t-att-value="order.id"/>
+                                            <button type="submit" class="btn btn-primary">Ship Order</button>
+                                        </form>
+                                    </t>
+                                    <t t-if="can_deliver">
+                                        <form method="post" action="/my/orders/deliver" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="order_id" t-att-value="order.id"/>
+                                            <button type="submit" class="btn btn-success">Confirm Delivery</button>
+                                        </form>
+                                    </t>
+                                    <t t-if="can_cancel">
+                                        <form method="post" action="/my/orders/cancel_order" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="order_id" t-att-value="order.id"/>
+                                            <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this order?')">Cancel Order</button>
+                                        </form>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+                    <h4>Order Lines</h4>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Product / Bundle</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Discount %</th>
+                                <th>Subtotal</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="order.order_line_ids" t-as="line">
+                                <tr>
+                                    <td>
+                                        <t t-if="line.name"><span t-field="line.name"/></t>
+                                        <t t-elif="line.product_id"><span t-field="line.product_id.name"/></t>
+                                        <t t-elif="line.bundle_id"><span t-field="line.bundle_id.name"/></t>
+                                        <t t-else="">-</t>
+                                    </td>
+                                    <td><span t-field="line.quantity"/></td>
+                                    <td><span t-field="line.unit_price"/></td>
+                                    <td><span t-field="line.discount"/></td>
+                                    <td><span t-field="line.subtotal"/></td>
+                                    <td><span t-field="line.total"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" class="text-end"><strong>Untaxed:</strong></td>
+                                <td><span t-field="order.amount_untaxed"/></td>
+                                <td/>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="text-end"><strong>Tax:</strong></td>
+                                <td><span t-field="order.amount_tax"/></td>
+                                <td/>
+                            </tr>
+                            <tr class="table-primary">
+                                <td colspan="4" class="text-end"><strong>Total:</strong></td>
+                                <td><span t-field="order.amount_total"/></td>
+                                <td/>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div t-if="order.notes" class="card mt-4">
+                        <div class="card-body">
+                            <strong>Notes:</strong>
+                            <p t-field="order.notes"/>
+                        </div>
+                    </div>
+
+                    <t t-if="order.invoice_count > 0 and order.invoice_ids">
+                        <div class="card mt-4">
+                            <div class="card-body">
+                                <strong>Invoices</strong>
+                                <table class="table table-sm mt-2">
+                                    <thead>
+                                        <tr>
+                                            <th>Invoice #</th>
+                                            <th>Date</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="order.invoice_ids" t-as="inv">
+                                            <tr>
+                                                <td><span t-field="inv.name"/></td>
+                                                <td><span t-field="inv.invoice_date"/></td>
+                                                <td><span t-field="inv.amount_total"/></td>
+                                                <td><span t-esc="inv.payment_state.title().replace('_', ' ')"/></td>
+                                                <td>
+                                                    <a t-att-href="'/my/invoices/' + str(inv.id)" class="btn btn-sm btn-outline-primary">View</a>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

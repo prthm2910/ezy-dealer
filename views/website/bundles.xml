@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- Distributor: Bundles List                                  -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_bundles" name="My Bundles">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <h1 class="mb-4">My Bundles</h1>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Code</th>
+                                <th>List Price</th>
+                                <th>Cost Price</th>
+                                <th>Margin</th>
+                                <th>Active</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="bundles" t-as="bundle">
+                                <tr>
+                                    <td><span t-field="bundle.name"/></td>
+                                    <td><span t-field="bundle.code"/></td>
+                                    <td><span t-field="bundle.list_price"/></td>
+                                    <td><span t-field="bundle.cost_price"/></td>
+                                    <td><span t-field="bundle.margin"/></td>
+                                    <td><span t-attf-class="badge #{'bg-success' if bundle.active else 'bg-danger'}" t-esc="'Active' if bundle.active else 'Inactive'"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p class="text-muted" t-if="not bundles">No bundles yet. Create bundles from the Odoo backend.</p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

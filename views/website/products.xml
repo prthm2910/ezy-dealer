@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================= -->
+    <!-- Admin: Product Management (CRUD)                           -->
+    <!-- ========================================================= -->
+
+    <template id="ezy_dealer_products_list" name="Product Management">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <div class="d-flex justify-content-between mb-4">
+                        <h1>Product Management</h1>
+                        <a href="/my/products/new" class="btn btn-primary">New Product</a>
+                    </div>
+
+                    <div t-if="request.params.get('created')" class="alert alert-success alert-dismissible fade show">
+                        Product created successfully!
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    <div t-if="request.params.get('updated')" class="alert alert-success alert-dismissible fade show">
+                        Product updated successfully!
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    <div t-if="request.params.get('deleted')" class="alert alert-success alert-dismissible fade show">
+                        Product deleted successfully!
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Search -->
+                    <form method="get" class="row mb-4 g-3">
+                        <div class="col-md-8">
+                            <input type="text" name="search" class="form-control" placeholder="Search products by name or reference..." t-att-value="search or ''"/>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100">Search</button>
+                        </div>
+                    </form>
+
+                    <!-- Product Table -->
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>HRID</th>
+                                <th>Name</th>
+                                <th>Reference</th>
+                                <th>Category</th>
+                                <th>List Price</th>
+                                <th>Cost Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="products" t-as="product">
+                                <tr>
+                                    <td><span t-field="product.hrid"/></td>
+                                    <td><span t-field="product.name"/></td>
+                                    <td><span t-field="product.default_code"/></td>
+                                    <td><span t-field="product.category_id"/></td>
+                                    <td><span t-field="product.list_price"/></td>
+                                    <td><span t-field="product.cost_price"/></td>
+                                    <td>
+                                        <span t-attf-class="badge #{'bg-success' if product.active else 'bg-danger'}" t-esc="'Active' if product.active else 'Archived'"/>
+                                    </td>
+                                    <td>
+                                        <a t-att-href="'/my/products/' + str(product.id)" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                    <p class="text-muted" t-if="not products">No products found. <a href="/my/products/new">Create one</a>.</p>
+
+                    <!-- Pager -->
+                    <div t-if="pager and pager['page_count'] > 1" class="d-flex justify-content-center">
+                        <nav>
+                            <ul class="pagination">
+                                <li t-att-class="'page-item' if not pager['page_prev'] else ''">
+                                    <a t-if="pager['page_prev']" t-att-href="'%s/page/%s' % (pager['url'], pager['page_prev'])" class="page-link">«</a>
+                                    <span t-else="" class="page-link disabled">«</span>
+                                </li>
+                                <li class="page-item disabled">
+                                    <span class="page-link">Page <t t-esc="pager['page']"/> of <t t-esc="pager['page_count']"/></span>
+                                </li>
+                                <li t-att-class="'page-item' if not pager['page_next'] else ''">
+                                    <a t-if="pager['page_next']" t-att-href="'%s/page/%s' % (pager['url'], pager['page_next'])" class="page-link">»</a>
+                                    <span t-else="" class="page-link disabled">»</span>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="ezy_dealer_product_form" name="Product Form">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-4">
+                    <div class="d-flex justify-content-between mb-4">
+                        <h1><span t-if="product">Edit: <span t-field="product.name"/></span><span t-else="">New Product</span></h1>
+                        <a href="/my/products" class="btn btn-secondary">Back to Products</a>
+                    </div>
+
+                    <form action="/my/products/submit" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="product_id" t-att-value="product.id if product else 0"/>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Product Name <span class="text-danger">*</span></label>
+                                <input type="text" name="name" class="form-control" required="required" t-att-value="product.name if product else ''"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Internal Reference</label>
+                                <input type="text" name="default_code" class="form-control" t-att-value="product.default_code if product else ''"/>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Category</label>
+                                <select name="category_id" class="form-select">
+                                    <option value="0">No Category</option>
+                                    <t t-foreach="categories" t-as="cat">
+                                        <option t-att-value="cat.id" t-att-selected="product and product.category_id and product.category_id.id == cat.id">
+                                            <t t-esc="cat.name"/>
+                                        </option>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">HRID</label>
+                                <input type="text" class="form-control" readonly="1" t-att-value="product.hrid if product else 'Auto-generated on save'"/>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">List Price <span class="text-danger">*</span></label>
+                                <input type="number" name="list_price" class="form-control" step="0.01" min="0" required="required" t-att-value="product.list_price if product else 0"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Cost Price</label>
+                                <input type="number" name="cost_price" class="form-control" step="0.01" min="0" t-att-value="product.cost_price if product else 0"/>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control" rows="4" t-esc="product.description if product else ''"/>
+                        </div>
+
+                        <hr/>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"><span t-if="product">Save Changes</span><span t-else="">Create Product</span></button>
+                            <a href="/my/products" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+
+                    <form t-if="product" action="/my/products/delete" method="post" class="mt-4">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete this product? This cannot be undone.');">Delete Product</button>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>
